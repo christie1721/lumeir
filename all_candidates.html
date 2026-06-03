@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lumeir — All Candidates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Lumeir tokens (shared) ---------- */
+  :root {
+    --color-primary:         #03A582;
+    --color-primary-deep:    #058569;
+    --color-accent-bright:   #46FFCA;
+    --color-accent-mint:     #26BAB5;
+    --color-sidebar:         #E9FAF6;
+    --color-sidebar-border:  #D6F1EA;
+    --color-mint-hover:      #F4FFFD;
+    --color-surface:         #FFFFFF;
+    --color-text:            #020618;
+    --color-text-on-dark:    #FFFFFF;
+    --color-text-muted:      #62748E;
+    --color-text-placeholder:#9CA3AF;
+    --color-border-soft:     #E2E8F0;
+    --color-border:          #CBD5E1;
+    --color-bg-page:         #F8FAFC;
+    --color-warn-bg:         #FEF3C7;
+    --color-warn-fg:         #B45309;
+    --color-danger-bg:       #FEE2E2;
+    --color-danger-fg:       #B91C1C;
+
+    --shadow-button: 0px 2px 7px rgba(96, 96, 96, 0.10);
+    --shadow-cta:    0px 4px 7px rgba(63, 255, 200, 0.20);
+    --shadow-card:   0px 1px 3px rgba(0, 0, 0, 0.04);
+
+    --r-md:    8px;
+    --r-lg:    12px;
+    --r-xl:    16px;
+    --r-pill:  100px;
+
+    --font-display: 'Manrope', 'Inter', system-ui, sans-serif;
+    --font-body:    'Inter', system-ui, sans-serif;
+
+    --t-fast: 200ms;
+    --ease:   cubic-bezier(.22, .9, .3, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--font-body); color: var(--color-text); background: var(--color-bg-page); -webkit-font-smoothing: antialiased; }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: 189px; background: var(--color-sidebar); padding: 20px; flex-shrink: 0; display: flex; flex-direction: column; gap: 36px; }
+  .sidebar-logo { display: block; width: 117px; height: 36px; }
+  .sidebar-logo svg { width: 100%; height: 100%; display: block; }
+  .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--r-md);
+              font-family: var(--font-body); font-weight: 500; font-size: 14px; color: var(--color-text);
+              text-decoration: none; cursor: pointer; transition: background-color var(--t-fast) var(--ease); }
+  .nav-item:hover { background: var(--color-mint-hover); }
+  .nav-item.active { background: var(--color-surface); color: var(--color-primary-deep); font-weight: 600; }
+  .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  /* ---------- Top bar ---------- */
+  .topbar { height: 88px; display: flex; align-items: center; padding: 0 32px; gap: 16px; }
+  .sidebar-toggle { width: 36px; height: 36px; border: 1px solid var(--color-border-soft); background: transparent; border-radius: var(--r-md); cursor: pointer; display: grid; place-items: center; color: var(--color-text-muted); transition: background-color var(--t-fast) var(--ease); }
+  .sidebar-toggle:hover { background: var(--color-mint-hover); }
+  .sidebar-toggle svg { width: 20px; height: 20px; }
+  .topbar-spacer { flex: 1; }
+  .search-top { width: 320px; height: 40px; border: 1px solid var(--color-border-soft); border-radius: var(--r-pill); background: var(--color-surface); display: flex; align-items: center; padding: 0 16px; gap: 10px; color: var(--color-text-muted); }
+  .search-top svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .search-top input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: var(--font-body); font-size: 14px; color: var(--color-text); }
+  .search-top input::placeholder { color: var(--color-text-muted); }
+  .notif-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: transparent; cursor: pointer; color: var(--color-text-muted); display: grid; place-items: center; position: relative; transition: background-color var(--t-fast) var(--ease); }
+  .notif-btn:hover { background: var(--color-mint-hover); }
+  .notif-btn svg { width: 20px; height: 20px; }
+  .notif-dot { position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; background: var(--color-primary); border-radius: 50%; border: 2px solid var(--color-bg-page); }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--color-primary-deep); color: var(--color-text-on-dark); font-family: var(--font-body); font-weight: 600; font-size: 14px; display: grid; place-items: center; cursor: pointer; border: none; }
+
+  /* ---------- Page ---------- */
+  .page {
+    width: 1100px;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 16px 40px 48px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ---------- Page header row ---------- */
+  .page-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .candidate-count {
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  /* ---------- Filter tabs ---------- */
+  .filter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--color-border-soft);
+    padding-bottom: 0;
+  }
+  .filter-tab {
+    height: 38px;
+    padding: 0 16px;
+    border: none;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+    white-space: nowrap;
+  }
+  .filter-tab:hover { color: var(--color-text); }
+  .filter-tab.active { color: var(--color-primary-deep); font-weight: 600; border-bottom-color: var(--color-primary); }
+
+  /* ---------- Search + sort bar ---------- */
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .search-inline {
+    flex: 1;
+    max-width: 360px;
+    height: 38px;
+    border: 1px solid var(--color-border-soft);
+    border-radius: var(--r-pill);
+    background: var(--color-surface);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+    color: var(--color-text-muted);
+  }
+  .search-inline svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .search-inline input { flex: 1; border: none; outline: none; background: transparent; font-family: var(--font-body); font-size: 13px; color: var(--color-text); }
+  .search-inline input::placeholder { color: var(--color-text-placeholder); }
+  .controls-spacer { flex: 1; }
+  .sort-select {
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border-soft);
+    border-radius: var(--r-md);
+    background: var(--color-surface);
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--color-text);
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* ---------- Candidate table ---------- */
+  .candidate-table {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-soft);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  /* Single column definition used by BOTH header and rows — guarantees alignment */
+  .table-head,
+  .candidate-row {
+    display: grid;
+    grid-template-columns: 220px 180px 100px 130px 1fr;
+    align-items: center;
+    padding: 0 20px;
+  }
+
+  .table-head {
+    border-bottom: 1px solid var(--color-border-soft);
+    background: var(--color-bg-page);
+  }
+  .th {
+    padding: 11px 8px;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .th:first-child { padding-left: 0; }
+
+  /* ---------- Candidate row ---------- */
+  .candidate-row {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border-soft);
+    transition: background-color var(--t-fast) var(--ease);
+    cursor: pointer;
+  }
+  .candidate-row:last-child { border-bottom: none; }
+  .candidate-row:hover { background: var(--color-mint-hover); }
+
+  .cell { padding: 0 8px; font-family: var(--font-body); font-size: 13px; color: var(--color-text); }
+  .cell:first-child { padding-left: 0; }
+  /* Actions cell: right-aligned */
+  .cell:last-child { display: flex; justify-content: flex-end; gap: 6px; }
+
+  /* Person identity cell */
+  .cell-person { display: flex; align-items: center; gap: 12px; }
+  .av {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    color: var(--color-text-on-dark);
+  }
+  .av.green  { background: #19735C; }
+  .av.amber  { background: #B47A19; }
+  .av.purple { background: #6D5BC7; }
+  .av.teal   { background: var(--color-primary-deep); }
+  .av.rose   { background: #9D174D; }
+  .av.blue   { background: #1D4ED8; }
+
+  .person-info { min-width: 0; }
+  .person-name { font-weight: 600; font-size: 14px; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .person-role { font-size: 12px; color: var(--color-text-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Tags in row — stacked vertically */
+  .cell-tags { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .tag {
+    height: 20px;
+    padding: 0 8px;
+    border-radius: var(--r-pill);
+    background: var(--color-sidebar);
+    color: var(--color-primary-deep);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Status pill */
+  .pill-sm {
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--r-pill);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+  }
+  .pill-sm.mint    { background: var(--color-sidebar); color: var(--color-primary-deep); }
+  .pill-sm.warn    { background: var(--color-warn-bg); color: var(--color-warn-fg); }
+  .pill-sm.danger  { background: var(--color-danger-bg); color: var(--color-danger-fg); }
+  .pill-sm.neutral { background: var(--color-border-soft); color: var(--color-text-muted); }
+
+  /* Row action buttons */
+  .btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--r-md);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    transition: background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    white-space: nowrap;
+  }
+  .btn svg { width: 13px; height: 13px; }
+  .btn-primary { background: var(--color-primary); color: var(--color-text-on-dark); box-shadow: var(--shadow-cta); }
+  .btn-primary:hover { background: var(--color-primary-deep); }
+  .btn-secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-soft); box-shadow: var(--shadow-button); }
+  .btn-secondary:hover { background: var(--color-mint-hover); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { background: var(--color-bg-page); color: var(--color-text-placeholder); border: 1px solid var(--color-border-soft); box-shadow: none; cursor: not-allowed; }
+  .btn:disabled:hover { background: var(--color-bg-page); }
+
+  /* ---------- Empty state ---------- */
+  .empty-state {
+    text-align: center;
+    padding: 64px 40px;
+  }
+  .empty-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--color-sidebar);
+    color: var(--color-primary-deep);
+    display: grid; place-items: center;
+    margin: 0 auto 16px;
+  }
+  .empty-icon svg { width: 24px; height: 24px; }
+  .empty-title { font-family: var(--font-body); font-size: 15px; font-weight: 600; color: var(--color-text); margin-bottom: 6px; }
+  .empty-desc { font-family: var(--font-body); font-size: 14px; color: var(--color-text-muted); }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" role="navigation" aria-label="Primary">
+    <a class="sidebar-logo" href="dashboard.html" aria-label="Lumeir home">
+      <svg width="117" height="36" viewBox="0 0 117 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M7.13501 26.337C7.25139 31.6435 13.1674 33.9179 17.6118 32.4069C17.7163 32.3714 17.7913 32.5036 17.7104 32.5765C9.8691 39.4552 -2.7243 31.4738 0.528597 21.2476C3.00822 14.3512 8.85121 11.5441 8.79795 2.85855C8.77428 2.12867 8.40342 1.05752 8.10752 0.32764C7.94182 -0.0806984 8.01086 -0.112261 8.24955 0.26057C8.36397 0.438109 8.47444 0.615647 8.55531 0.753733C14.3884 11.5323 7.75836 15.8366 7.14684 25.763C7.13106 25.982 7.14684 26.1181 7.13698 26.339" fill="url(#paint0_linear_40000880_15216)"/>
+        <path d="M21.4585 24.2112C21.4585 26.4245 20.8253 28.2591 20.0362 29.6064C19.4937 30.5316 18.5863 31.1865 17.5408 31.4271C15.288 31.944 12.5401 31.869 10.891 30.7584C8.54945 29.1803 8.24566 26.3357 8.2062 25.6256C8.20226 25.5526 8.27722 25.4993 8.34429 25.5309C8.81575 25.7479 10.388 26.3673 12.1318 25.8741C13.994 25.3494 16.4361 23.1085 16.2783 20.0982C16.0199 16.0168 13.126 14.7306 13.9999 9.63328C14.0196 9.51887 14.1853 9.52873 14.1932 9.64315C14.71 15.8412 21.6972 16.9735 21.4585 24.2151V24.2112Z" fill="url(#paint1_linear_40000880_15216)"/>
+        <path d="M29.801 11.4246H34.0445V32.7614H29.801V11.4246Z" fill="#058569"/>
+        <path d="M51.8794 32.7614H47.8451V30.6098H47.7554C47.2175 31.5063 46.5202 32.1538 45.6636 32.5522C44.8069 32.9507 43.9303 33.1499 43.0338 33.1499C41.8983 33.1499 40.9619 33.0005 40.2248 32.7016C39.5076 32.4028 38.9398 31.9844 38.5214 31.4465C38.103 30.8887 37.8042 30.2213 37.6249 29.4443C37.4655 28.6475 37.3858 27.7709 37.3858 26.8146V17.3116H41.6293V26.0376C41.6293 27.3126 41.8285 28.2689 42.227 28.9064C42.6254 29.524 43.3327 29.8328 44.3487 29.8328C45.5042 29.8328 46.3409 29.4942 46.8589 28.8168C47.3769 28.1195 47.6359 26.9839 47.6359 25.4101V17.3116H51.8794V32.7614Z" fill="#058569"/>
+        <path d="M55.2195 17.3116H59.2239V19.4035H59.2837C59.8415 18.6066 60.5089 17.989 61.2859 17.5507C62.0828 17.1124 62.9893 16.8933 64.0053 16.8933C64.9815 16.8933 65.868 17.0825 66.6649 17.4611C67.4818 17.8396 68.0993 18.507 68.5177 19.4633C68.9759 18.7859 69.5935 18.1882 70.3705 17.6702C71.1674 17.1523 72.1037 16.8933 73.1796 16.8933C73.9964 16.8933 74.7534 16.9929 75.4507 17.1921C76.148 17.3913 76.7457 17.7101 77.2437 18.1484C77.7418 18.5867 78.1303 19.1644 78.4092 19.8816C78.6881 20.5789 78.8275 21.4256 78.8275 22.4217V32.7614H74.5841V24.0055C74.5841 23.4876 74.5642 22.9995 74.5243 22.5413C74.4845 22.083 74.3749 21.6846 74.1956 21.3459C74.0163 21.0072 73.7473 20.7383 73.3887 20.5391C73.0501 20.3398 72.5819 20.2402 71.9842 20.2402C71.3865 20.2402 70.8984 20.3598 70.5199 20.5988C70.1613 20.818 69.8724 21.1168 69.6533 21.4953C69.4541 21.8539 69.3146 22.2723 69.2349 22.7504C69.1752 23.2087 69.1453 23.6768 69.1453 24.155V32.7614H64.9018V24.0952C64.9018 23.637 64.8918 23.1887 64.8719 22.7504C64.852 22.2922 64.7624 21.8739 64.603 21.4953C64.4635 21.1168 64.2145 20.818 63.8559 20.5988C63.5172 20.3598 63.0092 20.2402 62.3318 20.2402C62.1326 20.2402 61.8636 20.29 61.525 20.3896C61.2062 20.4693 60.8875 20.6387 60.5687 20.8977C60.2699 21.1367 60.0109 21.4953 59.7917 21.9735C59.5726 22.4317 59.463 23.0393 59.463 23.7964V32.7614H55.2195V17.3116Z" fill="#058569"/>
+        <path d="M92.5814 23.378C92.3822 22.3022 92.0236 21.4854 91.5056 20.9275C91.0076 20.3697 90.2406 20.0908 89.2046 20.0908C88.5272 20.0908 87.9594 20.2103 87.5012 20.4494C87.0629 20.6686 86.7043 20.9475 86.4254 21.2861C86.1664 21.6248 85.9772 21.9834 85.8576 22.362C85.758 22.7405 85.6983 23.0792 85.6783 23.378H92.5814ZM85.6783 26.0675C85.7381 27.4421 86.0868 28.4383 86.7243 29.0559C87.3618 29.6735 88.2782 29.9822 89.4735 29.9822C90.3302 29.9822 91.0673 29.7731 91.6849 29.3547C92.3025 28.9164 92.681 28.4582 92.8205 27.9801H96.5559C95.9583 29.8328 95.0418 31.1577 93.8067 31.9546C92.5715 32.7515 91.0773 33.1499 89.3241 33.1499C88.1089 33.1499 87.0131 32.9606 86.0369 32.5821C85.0607 32.1837 84.234 31.6258 83.5566 30.9086C82.8792 30.1914 82.3513 29.3348 81.9728 28.3387C81.6142 27.3425 81.4349 26.2468 81.4349 25.0515C81.4349 23.896 81.6241 22.8202 82.0027 21.824C82.3812 20.8279 82.9191 19.9713 83.6164 19.2541C84.3137 18.5169 85.1404 17.9392 86.0967 17.5208C87.0729 17.1025 88.1487 16.8933 89.3241 16.8933C90.639 16.8933 91.7845 17.1523 92.7607 17.6702C93.7369 18.1683 94.5338 18.8457 95.1514 19.7023C95.7889 20.559 96.2472 21.5352 96.5261 22.6309C96.805 23.7266 96.9046 24.8722 96.8249 26.0675H85.6783Z" fill="#058569"/>
+        <path d="M99.4612 17.3116H103.705V32.7614H99.4612V17.3116Z" fill="#058569"/>
+        <path d="M107.046 17.3116H111.08V20.1805H111.14C111.339 19.7023 111.608 19.264 111.947 18.8656C112.286 18.4472 112.674 18.0986 113.112 17.8197C113.551 17.5208 114.019 17.2917 114.517 17.1323C115.015 16.973 115.533 16.8933 116.071 16.8933C116.35 16.8933 116.659 16.9431 116.997 17.0427V20.9873C116.798 20.9475 116.559 20.9176 116.28 20.8977C116.001 20.8578 115.732 20.8379 115.473 20.8379C114.696 20.8379 114.039 20.9674 113.501 21.2264C112.963 21.4854 112.525 21.844 112.186 22.3022C111.867 22.7405 111.638 23.2585 111.499 23.8561C111.359 24.4538 111.289 25.1013 111.289 25.7986V32.7614H107.046V17.3116Z" fill="#058569"/>
+        <path d="M104.16 12.5891C104.16 14.0074 103.01 15.1572 101.592 15.1572C100.173 15.1572 99.0234 14.0074 99.0234 12.5891C99.0234 11.1708 100.173 10.021 101.592 10.021C103.01 10.021 104.16 11.1708 104.16 12.5891Z" fill="#058569"/>
+        <defs>
+          <linearGradient id="paint0_linear_40000880_15216" x1="8.87373" y1="0" x2="8.87373" y2="35.15" gradientUnits="userSpaceOnUse">
+            <stop offset="0.327944" stop-color="#46FFCA"/><stop offset="1" stop-color="#03A582"/>
+          </linearGradient>
+          <linearGradient id="paint1_linear_40000880_15216" x1="14.7514" y1="9.55918" x2="14.7514" y2="31.6817" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#0E7F95"/><stop offset="1" stop-color="#38EFF5"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </a>
+
+    <nav>
+      <ul class="nav-menu">
+        <li><a href="dashboard.html" class="nav-item active" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a></li>
+        <li><a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Sessions
+        </a></li>
+        <li><a href="role_setup.html" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+          Assessments
+        </a></li>
+        <li><a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Notes
+        </a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <header class="topbar">
+      <button class="sidebar-toggle" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      </button>
+      <div class="topbar-spacer"></div>
+      <label class="search-top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search" />
+      </label>
+      <button class="notif-btn" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot" aria-hidden="true"></span>
+      </button>
+      <button class="avatar" aria-label="Account: SL">SL</button>
+    </header>
+
+    <div class="page">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <h1 class="page-title" id="pageTitle">All Candidates</h1>
+        <span class="candidate-count" id="candidateCount"></span>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="filter-row" role="tablist">
+        <button class="filter-tab" id="tab-all" role="tab" aria-selected="false" onclick="setTab('all')">All</button>
+        <button class="filter-tab" id="tab-sessions" role="tab" aria-selected="false" onclick="setTab('sessions')">Upcoming Sessions</button>
+        <button class="filter-tab" id="tab-evaluations" role="tab" aria-selected="false" onclick="setTab('evaluations')">Evaluations</button>
+      </div>
+
+      <!-- Search + sort controls -->
+      <div class="controls-row">
+        <label class="search-inline">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search candidates…" oninput="renderTable()" />
+        </label>
+        <div class="controls-spacer"></div>
+        <select class="sort-select" id="sortSelect" onchange="renderTable()">
+          <option value="name">Sort: Name</option>
+          <option value="date">Sort: Date</option>
+          <option value="status">Sort: Status</option>
+        </select>
+      </div>
+
+      <!-- Candidate table -->
+      <div class="candidate-table" role="table" aria-label="Candidates">
+        <div class="table-head" role="row">
+          <div class="th">Candidate</div>
+          <div class="th">Role dimensions</div>
+          <div class="th">Date</div>
+          <div class="th">Status</div>
+          <div class="th"></div>
+        </div>
+        <div id="tableBody"></div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // ── Prep notes navigation ─────────────────────────────────────────────────
+  function goToPrepNotes(name) {
+    localStorage.setItem('lumeir_candidate', name);
+    var a = document.createElement('a');
+    a.href = 'interview_prep.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // ── Data ──────────────────────────────────────────────────────────────────
+  const ALL_CANDIDATES = [
+    {
+      id: 1,
+      initials: 'SJ',
+      color: 'green',
+      name: 'Stacy James',
+      role: 'Senior Software Engineer · NexGen Solutions',
+      tags: ['Collaboration', 'Communication'],
+      date: 'May 24',
+      time: '10:30 AM',
+      type: 'session',
+      status: 'upcoming',
+      statusLabel: 'Upcoming',
+      statusPill: 'mint',
+      primaryAction: { label: 'Start session', icon: 'play', href: null },
+      secondaryAction: { label: 'Prep notes', icon: 'file', href: null },
+    },
+    {
+      id: 2,
+      initials: 'PR',
+      color: 'purple',
+      name: 'Priya Raman',
+      role: 'Staff Engineer · Orbit Labs',
+      tags: ['Collaboration', 'Communication'],
+      date: 'May 24',
+      time: '4:30 PM',
+      type: 'session',
+      status: 'pending',
+      statusLabel: 'Later today',
+      statusPill: 'warn',
+      primaryAction: { label: 'Start session', icon: 'play', href: null, disabled: true },
+      secondaryAction: { label: 'Prep notes', icon: 'file', href: null },
+    },
+    {
+      id: 3,
+      initials: 'MT',
+      color: 'amber',
+      name: 'Michael Torres',
+      role: 'Senior PM · Bright Studio',
+      tags: ['Collaboration', 'Communication'],
+      date: 'May 22',
+      time: null,
+      type: 'evaluation',
+      status: 'awaiting',
+      statusLabel: 'Awaiting eval',
+      statusPill: 'warn',
+      primaryAction: { label: 'Evaluate', icon: 'check', href: null },
+      secondaryAction: { label: 'Transcript', icon: 'file', href: null },
+    },
+    {
+      id: 4,
+      initials: 'AL',
+      color: 'blue',
+      name: 'Alex Liu',
+      role: 'Product Designer · Forma Health',
+      tags: ['Adaptability', 'Ownership'],
+      date: 'May 20',
+      time: null,
+      type: 'evaluation',
+      status: 'complete',
+      statusLabel: 'Evaluated',
+      statusPill: 'mint',
+      primaryAction: { label: 'View report', icon: 'chart', href: null },
+      secondaryAction: { label: 'Transcript', icon: 'file', href: null },
+    },
+    {
+      id: 5,
+      initials: 'KP',
+      color: 'rose',
+      name: 'Kezia Park',
+      role: 'Engineering Manager · Rootline',
+      tags: ['Leadership', 'Communication'],
+      date: 'May 26',
+      time: '2:00 PM',
+      type: 'session',
+      status: 'upcoming',
+      statusLabel: 'Upcoming',
+      statusPill: 'mint',
+      primaryAction: { label: 'Start session', icon: 'play', href: null, disabled: true },
+      secondaryAction: { label: 'Prep notes', icon: 'file', href: null },
+    },
+    {
+      id: 6,
+      initials: 'DW',
+      color: 'teal',
+      name: 'David Wu',
+      role: 'Data Scientist · Meridian Analytics',
+      tags: ['Ownership', 'Collaboration'],
+      date: 'May 19',
+      time: null,
+      type: 'evaluation',
+      status: 'awaiting',
+      statusLabel: 'Awaiting eval',
+      statusPill: 'warn',
+      primaryAction: { label: 'Evaluate', icon: 'check', href: null },
+      secondaryAction: { label: 'Transcript', icon: 'file', href: null },
+    },
+  ];
+
+  // ── Icons ─────────────────────────────────────────────────────────────────
+  const ICONS = {
+    play: `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+    file: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+    chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="13" width="3" height="5"/><rect x="12" y="9" width="3" height="9"/><rect x="17" y="5" width="3" height="13"/></svg>`,
+  };
+
+  // ── State ─────────────────────────────────────────────────────────────────
+  let activeTab = 'all';
+
+  function setTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.filter-tab').forEach(t => {
+      t.classList.toggle('active', t.id === 'tab-' + tab);
+      t.setAttribute('aria-selected', t.id === 'tab-' + tab);
+    });
+    renderTable();
+  }
+
+  function getFiltered() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    let rows = ALL_CANDIDATES;
+    if (activeTab === 'sessions') rows = rows.filter(r => r.type === 'session');
+    if (activeTab === 'evaluations') rows = rows.filter(r => r.type === 'evaluation');
+    if (query) {
+      rows = rows.filter(r =>
+        r.name.toLowerCase().includes(query) ||
+        r.role.toLowerCase().includes(query) ||
+        r.tags.some(t => t.toLowerCase().includes(query))
+      );
+    }
+    const sort = document.getElementById('sortSelect').value;
+    if (sort === 'name') rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === 'date') rows = [...rows].sort((a, b) => b.id - a.id);
+    if (sort === 'status') rows = [...rows].sort((a, b) => a.statusLabel.localeCompare(b.statusLabel));
+    return rows;
+  }
+
+  function renderTable() {
+    const rows = getFiltered();
+    const body = document.getElementById('tableBody');
+    const count = document.getElementById('candidateCount');
+    count.textContent = rows.length === 1 ? '1 candidate' : `${rows.length} candidates`;
+
+    if (rows.length === 0) {
+      body.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <div class="empty-title">No candidates found</div>
+          <div class="empty-desc">Try adjusting your search or filter.</div>
+        </div>`;
+      return;
+    }
+
+    body.innerHTML = rows.map(r => `
+      <div class="candidate-row" role="row">
+        <div class="cell" role="cell">
+          <div class="cell-person">
+            <div class="av ${r.color}">${r.initials}</div>
+            <div class="person-info">
+              <div class="person-name">${r.name}</div>
+              <div class="person-role">${r.role}</div>
+            </div>
+          </div>
+        </div>
+        <div class="cell" role="cell">
+          <div class="cell-tags">${r.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+        <div class="cell" role="cell" style="color:var(--color-text-muted); font-size:13px;">
+          ${r.date}${r.time ? `<br><span style="font-size:11px;">${r.time}</span>` : ''}
+        </div>
+        <div class="cell" role="cell">
+          <span class="pill-sm ${r.statusPill}">${r.statusLabel}</span>
+        </div>
+        <div class="cell" role="cell">
+          <button class="btn btn-primary" type="button" ${r.primaryAction.disabled ? 'disabled' : ''}>
+            ${ICONS[r.primaryAction.icon]} ${r.primaryAction.label}
+          </button>
+          ${r.secondaryAction.label === 'Prep notes'
+            ? '<button class="btn btn-secondary" onclick="goToPrepNotes(\'' + r.name + '\')">' + ICONS[r.secondaryAction.icon] + ' ' + r.secondaryAction.label + '</button>'
+            : '<button class="btn btn-secondary" type="button">' + ICONS[r.secondaryAction.icon] + ' ' + r.secondaryAction.label + '</button>'
+          }
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  (function init() {
+    // Read ?view= param to pre-select tab
+    const params = new URLSearchParams(window.location.search);
+    const view = params.get('view');
+    const tab = (view === 'sessions' || view === 'evaluations') ? view : 'all';
+
+    // Update page title
+    const titles = { all: 'All Candidates', sessions: 'Upcoming Sessions', evaluations: 'Evaluations' };
+    document.getElementById('pageTitle').textContent = titles[tab];
+
+    setTab(tab);
+  })();
+</script>
+
+
+</body>
+</html>
